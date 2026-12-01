@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Competición: Salud mental en el sector tecnológico</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b2333;--mu:#5b6578;--ac:#4f46e5;--wa:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1c2030;--tx:#eef0f6;--mu:#9aa3b8;--ac:#818cf8;--wa:#fbbf24;color-scheme:dark}}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.slide{display:none;height:100%;box-sizing:border-box;padding:4vh 6vw 9vh;flex-direction:column;justify-content:center;max-width:1100px;margin:0 auto;overflow-y:auto}
+.slide.on{display:flex}
+h1{font-size:clamp(1.8rem,5vw,3rem);margin:0 0 .6rem;color:var(--ac)}
+h2{font-size:clamp(1.4rem,3.4vw,2.2rem);margin:0 0 1rem;color:var(--ac)}
+p,li{font-size:clamp(.95rem,1.9vw,1.3rem);line-height:1.45}
+li{margin:.3rem 0}.mu{color:var(--mu)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:.6rem}
+.c{background:var(--card);border-radius:12px;padding:12px 16px;border:1px solid rgba(128,128,128,.2)}
+.c b{display:block;font-size:clamp(1.3rem,3vw,2rem);color:var(--ac)}
+.w{color:var(--wa)}
+.bw{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0;font-size:.85rem;color:#fff}
+.bw div{display:flex;align-items:center;justify-content:center}
+nav{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:0;right:0;display:flex;justify-content:center;gap:12px;align-items:center}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 18px;font-size:1rem;cursor:pointer}
+#n{color:var(--mu);font-size:.9rem}
+a{color:var(--ac)}
+</style></head><body>
+
+<section class="slide on">
+<h1>Salud mental en el trabajo tecnológico</h1>
+<p>Competición Kaggle: ¿podemos predecir quién busca tratamiento?</p>
+<p class="mu">Modelos computacionales · 4º Grado en Ingeniería Informática · Universidad de Córdoba · 2026/2027<br> Dataset: Mental Health in Tech Survey (OSMI)</p>
+</section>
+
+<section class="slide">
+<h2>1. Introducción y relevancia social</h2>
+<ul>
+<li>Los problemas de salud mental son frecuentes entre la población trabajadora y siguen estando estigmatizados en el entorno laboral.</li>
+<li>La encuesta de OSMI mide actitudes y experiencias sobre salud mental en el sector tecnológico.</li>
+<li><b>Tarea:</b> clasificación binaria. Predecir si la persona ha buscado tratamiento (<i>treatment</i>) según su contexto personal y laboral.</li>
+<li>Al ser una encuesta no hay etiqueta definida: elegimos <i>treatment</i> siguiendo otras competiciones de Kaggle sobre este dataset.</li>
+<li>Utilidad: entender qué factores de la empresa se asocian a buscar ayuda.</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>2. Descripción de los datos</h2>
+<div class="g">
+<div class="c"><b>1259</b>patrones (encuesta 2014)</div>
+<div class="c"><b>26</b>características originales</div>
+<div class="c"><b>Binaria</b>salida: <i>treatment</i> (Yes/No)</div>
+</div>
+<ul>
+<li>Origen: Open Sourcing Mental Illness (OSMI), Kaggle, licencia CC BY-SA 4.0.</li>
+<li>Enlace: <a href="https://www.kaggle.com/datasets/osmi/mental-health-in-tech-survey/data">kaggle.com/datasets/osmi/mental-health-in-tech-survey</a></li>
+<li>Variables: edad, género, país, tamaño de empresa, trabajo remoto, beneficios y políticas de la empresa, disposición a hablar de salud mental, antecedentes familiares…</li>
+<li><b>Sensibles:</b> Gender, Age, Country.</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>2b. Limpieza de los datos</h2>
+<ul>
+<li><b>Gender:</b> campo de texto libre con 49 variantes. Se agrupan en Male, Female y Other; respuestas sin sentido (p. ej. «Nah») se dejan vacías.</li>
+<li><b>Age:</b> hay edades imposibles (p. ej. −29). Se fija el rango 18–72; fuera de él se deja vacío.</li>
+<li><b>Country:</b> un único cambio («Bahamas, The» → «Bahamas»).</li>
+<li><b>Columnas eliminadas:</b> Timestamp, comments (texto, 1089 vacíos), state (516 vacíos) y work_interfere (262 vacíos).</li>
+<li><b>Filas eliminadas</b> por tener un valor vacío, p. ej. self_employed (18).</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>2c. Asociación con la salida</h2>
+<ul>
+<li>Análisis con correlación de Pearson, de Spearman y V de Cramér (mapas de calor y tablas).</li>
+<li>Variables sin relación (correlación ≤ 0) o que incluso se alejan del objetivo: <i>mental_vs_physical</i>, <i>mental_health_interview</i>, <i>supervisor</i> y <i>phys_health_interview</i>.</li>
+<li>La V de Cramér coincide con lo anterior, salvo <i>family_history</i>, que resulta más relevante.</li>
+<li>Análisis de varianza: las variables con más varianza explicada son las más relacionadas con la salida.</li>
+</ul>
+<p class="mu">[Insertar mapa de calor, tabla de Cramér y gráfica de varianza]</p>
+</section>
+
+<section class="slide">
+<h2>3. Análisis de la salida</h2>
+<p>La variable <i>treatment</i> está prácticamente equilibrada:</p>
+<div class="bw"><div style="width:50.6%;background:var(--ac)">Yes · 637 (50.6 %)</div><div style="width:49.4%;background:#7c8aa5">No · 622 (49.4 %)</div></div>
+<ul>
+<li>No hace falta aplicar técnicas de remuestreo para evitar sesgo hacia una clase.</li>
+<li><b>Edad:</b> asimetría positiva, con la mayoría entre 20 y 40 años. El modelo puede fallar en edades avanzadas.</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>3b. Sesgos y consecuencias</h2>
+<ul>
+<li><b>Género:</b> ~1000 hombres, ~250 mujeres y casi nadie en «Other». Además hay una alta correlación entre género y <i>treatment</i>.</li>
+<li><b>País:</b> dominan EE. UU., Reino Unido y Canadá; el modelo no representa bien otros sistemas sanitarios (p. ej. europeos).</li>
+<li><b>Posibles proxies:</b> tech_company, no_employees, remote_work, coworkers y supervisor.</li>
+<li class="w"><b>Consecuencia de género:</b> el modelo podría priorizar ayuda a mujeres (piden más tratamiento) e ignorar a hombres que lo necesitan pero no lo buscan.</li>
+<li class="w"><b>Falta de representación:</b> fallaría en una fábrica o con empleados mayores o de otros países.</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>4. Partición para Kaggle</h2>
+<div class="g">
+<div class="c"><b>60 %</b>train.csv (con etiquetas)</div>
+<div class="c"><b>40 %</b>test.csv (validación+test)</div>
+</div>
+<ul>
+<li>Particiones estratificadas por <i>treatment</i> con semilla fija: 42.</li>
+<li>Aunque las clases están equilibradas, se mantiene la proporción en cada bloque.</li>
+<li>Soluciones reales guardadas aparte, sin publicar.</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>5. Métrica y baseline</h2>
+<ul>
+<li><b>Métrica: accuracy.</b> Elegida porque el dataset está muy equilibrado (≈49 % frente a ≈51 %), por lo que no distorsiona como lo haría con clases desbalanceadas.</li>
+<li><b>Baseline regresión logística:</b> 66% (train) y 61% (test) → puntuación de referencia a superar.</li>
+<li>Ficheros: train.csv, test.csv, sample_submission.csv y diccionario de datos.</li>
+</ul>
+<p class="mu">¡Gracias! ¿Preguntas?</p>
+</section>
+
+<nav><button id="p">←</button><span id="n"></span><button id="x">→</button></nav>
+<script>
+var s=[].slice.call(document.querySelectorAll('.slide')),i=0;
+function show(k){i=Math.max(0,Math.min(s.length-1,k));s.forEach(function(e,j){e.classList.toggle('on',j===i)});document.getElementById('n').textContent=(i+1)+' / '+s.length}
+document.getElementById('p').onclick=function(){show(i-1)};
+document.getElementById('x').onclick=function(){show(i+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+show(0);
+</script></body></html>
